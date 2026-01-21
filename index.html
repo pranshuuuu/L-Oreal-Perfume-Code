@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Perfume Vending Machine</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Lucide React Icons (inline SVG components)
+        const Sparkles = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+        );
+
+        const Droplet = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+        );
+
+        const Wind = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+            </svg>
+        );
+
+        const Heart = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+        );
+
+        const Zap = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+        );
+
+        const Sun = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="5" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
+        );
+
+        const Moon = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+        );
+
+        const Coffee = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zm4-7v3m4-3v3" />
+            </svg>
+        );
+
+        const PerfumeVendingMachine = () => {
+            const [step, setStep] = useState(0);
+            const [selections, setSelections] = useState({
+                mood: '',
+                intensity: '',
+                preference: '',
+                notes: [],
+                allergies: []
+            });
+            const [isDispensing, setIsDispensing] = useState(false);
+
+            const moods = [
+                { name: 'Energetic', icon: Zap, color: 'from-yellow-400 to-orange-500' },
+                { name: 'Romantic', icon: Heart, color: 'from-pink-400 to-rose-500' },
+                { name: 'Calm', icon: Wind, color: 'from-blue-400 to-cyan-500' },
+                { name: 'Fresh', icon: Sun, color: 'from-green-400 to-teal-500' },
+                { name: 'Mysterious', icon: Moon, color: 'from-purple-400 to-indigo-500' },
+                { name: 'Sophisticated', icon: Coffee, color: 'from-amber-600 to-brown-600' }
+            ];
+
+            const intensityLevels = [
+                { name: 'Light & Subtle', value: 'light', desc: 'Soft presence, close to skin' },
+                { name: 'Moderate', value: 'moderate', desc: 'Noticeable but not overwhelming' },
+                { name: 'Strong & Bold', value: 'strong', desc: 'Makes a statement, long-lasting' }
+            ];
+
+            const fragranceTypes = [
+                { name: 'Floral', desc: 'Rose, Jasmine, Lily' },
+                { name: 'Citrus', desc: 'Lemon, Bergamot, Orange' },
+                { name: 'Woody', desc: 'Sandalwood, Cedar, Vetiver' },
+                { name: 'Oriental', desc: 'Vanilla, Amber, Musk' },
+                { name: 'Fresh', desc: 'Marine, Green, Aquatic' },
+                { name: 'Fruity', desc: 'Apple, Peach, Berry' }
+            ];
+
+            const commonAllergens = [
+                { name: 'Citrus (Lemon, Bergamot, Grapefruit)', ingredients: ['Lemon', 'Bergamot', 'Grapefruit'] },
+                { name: 'Floral (Rose, Jasmine, Lily)', ingredients: ['Rose', 'Jasmine', 'Lily', 'Ylang-Ylang', 'Geranium', 'Iris'] },
+                { name: 'Lavender', ingredients: ['Lavender'] },
+                { name: 'Mint/Menthol', ingredients: ['Mint'] },
+                { name: 'Vanilla', ingredients: ['Vanilla'] },
+                { name: 'Musk', ingredients: ['Musk'] },
+                { name: 'Woody Notes (Sandalwood, Cedar)', ingredients: ['Sandalwood', 'Cedar'] },
+                { name: 'Patchouli', ingredients: ['Patchouli'] },
+                { name: 'Spicy Notes (Pink Pepper)', ingredients: ['Pink Pepper'] },
+                { name: 'Amber', ingredients: ['Amber'] }
+            ];
+
+            const toggleAllergy = (allergen) => {
+                const newAllergies = selections.allergies.includes(allergen.name)
+                    ? selections.allergies.filter(a => a !== allergen.name)
+                    : [...selections.allergies, allergen.name];
+                setSelections({ ...selections, allergies: newAllergies });
+            };
+
+            const getRecommendedFormula = () => {
+                const formulas = {
+                    'Energetic': {
+                        top: ['Grapefruit', 'Pink Pepper', 'Mint'],
+                        middle: ['Geranium', 'Jasmine'],
+                        base: ['Cedar', 'Amber']
+                    },
+                    'Romantic': {
+                        top: ['Bergamot', 'Lavender'],
+                        middle: ['Rose', 'Jasmine', 'Ylang-Ylang'],
+                        base: ['Vanilla', 'Musk']
+                    },
+                    'Calm': {
+                        top: ['Lavender', 'Bergamot'],
+                        middle: ['Lily', 'Iris'],
+                        base: ['Sandalwood', 'Vanilla']
+                    },
+                    'Fresh': {
+                        top: ['Lemon', 'Mint', 'Grapefruit'],
+                        middle: ['Geranium', 'Iris'],
+                        base: ['Cedar', 'Musk']
+                    },
+                    'Mysterious': {
+                        top: ['Pink Pepper', 'Bergamot'],
+                        middle: ['Ylang-Ylang', 'Iris'],
+                        base: ['Patchouli', 'Amber', 'Musk']
+                    },
+                    'Sophisticated': {
+                        top: ['Lavender', 'Pink Pepper'],
+                        middle: ['Rose', 'Iris'],
+                        base: ['Sandalwood', 'Vanilla', 'Cedar']
+                    }
+                };
+                
+                const baseFormula = formulas[selections.mood] || formulas['Fresh'];
+                
+                const allergyIngredients = commonAllergens
+                    .filter(allergen => selections.allergies.includes(allergen.name))
+                    .flatMap(allergen => allergen.ingredients);
+                
+                const filterNotes = (notes) => notes.filter(note => !allergyIngredients.includes(note));
+                
+                return {
+                    top: filterNotes(baseFormula.top),
+                    middle: filterNotes(baseFormula.middle),
+                    base: filterNotes(baseFormula.base)
+                };
+            };
+
+            const handleMoodSelect = (mood) => {
+                setSelections({ ...selections, mood });
+                setStep(1);
+            };
+
+            const handleIntensitySelect = (intensity) => {
+                setSelections({ ...selections, intensity });
+                setStep(2);
+            };
+
+            const handlePreferenceSelect = (preference) => {
+                setSelections({ ...selections, preference });
+                setStep(3);
+            };
+
+            const handleAllergyCheck = () => {
+                setStep(4);
+            };
+
+            const handleCreatePerfume = () => {
+                setIsDispensing(true);
+                setTimeout(() => {
+                    setStep(5);
+                    setIsDispensing(false);
+                }, 3000);
+            };
+
+            const reset = () => {
+                setStep(0);
+                setSelections({ mood: '', intensity: '', preference: '', notes: [], allergies: [] });
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-800 to-rose-900 p-4 flex items-center justify-center">
+                    <div className="max-w-4xl w-full bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+                        
+                        <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-6 text-white text-center">
+                            <div className="flex items-center justify-center gap-3 mb-2">
+                                <Sparkles className="w-8 h-8" />
+                                <h1 className="text-3xl font-bold">Custom Perfume Creator</h1>
+                                <Droplet className="w-8 h-8" />
+                            </div>
+                            <p className="text-purple-100">Your personalized fragrance in 5 steps</p>
+                        </div>
+
+                        <div className="bg-white/5 p-4">
+                            <div className="flex justify-between mb-2 text-white text-sm">
+                                <span className={step >= 0 ? 'font-bold' : ''}>Mood</span>
+                                <span className={step >= 1 ? 'font-bold' : ''}>Intensity</span>
+                                <span className={step >= 2 ? 'font-bold' : ''}>Type</span>
+                                <span className={step >= 3 ? 'font-bold' : ''}>Allergies</span>
+                                <span className={step >= 4 ? 'font-bold' : ''}>Create</span>
+                            </div>
+                            <div className="w-full bg-white/10 rounded-full h-2">
+                                <div 
+                                    className="bg-gradient-to-r from-purple-400 to-pink-400 h-2 rounded-full transition-all duration-500"
+                                    style={{ width: `${(step / 5) * 100}%` }}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="p-8">
+                            
+                            {step === 0 && (
+                                <div className="space-y-6">
+                                    <h2 className="text-2xl font-bold text-white text-center mb-8">How are you feeling today?</h2>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                        {moods.map((mood) => {
+                                            const Icon = mood.icon;
+                                            return (
+                                                <button
+                                                    key={mood.name}
+                                                    onClick={() => handleMoodSelect(mood.name)}
+                                                    className="group relative overflow-hidden rounded-xl p-6 bg-white/10 hover:bg-white/20 transition-all hover:scale-105 border border-white/20"
+                                                >
+                                                    <div className={`absolute inset-0 bg-gradient-to-br ${mood.color} opacity-20 group-hover:opacity-30 transition-opacity`} />
+                                                    <div className="relative flex flex-col items-center gap-3">
+                                                        <Icon className="w-12 h-12 text-white" />
+                                                        <span className="text-white font-semibold">{mood.name}</span>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
+                            {step === 1 && (
+                                <div className="space-y-6">
+                                    <h2 className="text-2xl font-bold text-white text-center mb-8">Choose your intensity</h2>
+                                    <div className="space-y-4">
+                                        {intensityLevels.map((level) => (
+                                            <button
+                                                key={level.value}
+                                                onClick={() => handleIntensitySelect(level.value)}
+                                                className="w-full p-6 bg-white/10 hover:bg-white/20 rounded-xl transition-all hover:scale-102 border border-white/20 text-left group"
+                                            >
+                                                <div className="flex items-center justify-between">
+                                                    <div>
+                                                        <h3 className="text-xl font-bold text-white mb-1">{level.name}</h3>
+                                                        <p className="text-purple-200">{level.desc}</p>
+                                                    </div>
+                                                    <div className="flex gap-1">
+                                                        {[...Array(level.value === 'light' ? 1 : level.value === 'moderate' ? 2 : 3)].map((_, i) => (
+                                                            <div key={i} className="w-3 h-8 bg-gradient-to-t from-purple-400 to-pink-400 rounded-full" />
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {step === 2 && (
+                                <div className="space-y-6">
+                                    <h2 className="text-2xl font-bold text-white text-center mb-8">Select your fragrance family</h2>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        {fragranceTypes.map((type) => (
+                                            <button
+                                                key={type.name}
+                                                onClick={() => handlePreferenceSelect(type.name)}
+                                                className="p-6 bg-white/10 hover:bg-white/20 rounded-xl transition-all hover:scale-105 border border-white/20 text-left"
+                                            >
+                                                <h3 className="text-xl font-bold text-white mb-2">{type.name}</h3>
+                                                <p className="text-sm text-purple-200">{type.desc}</p>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {step === 3 && (
+                                <div className="space-y-6">
+                                    <h2 className="text-2xl font-bold text-white text-center mb-4">Allergy & Sensitivity Check</h2>
+                                    <p className="text-purple-200 text-center mb-8">Select any ingredients you're allergic to or sensitive to, and we'll exclude them from your formula</p>
+                                    
+                                    <div className="bg-white/10 rounded-xl p-6 border border-white/20 mb-6">
+                                        <div className="grid md:grid-cols-2 gap-3">
+                                            {commonAllergens.map((allergen) => (
+                                                <button
+                                                    key={allergen.name}
+                                                    onClick={() => toggleAllergy(allergen)}
+                                                    className={`p-4 rounded-lg transition-all text-left border-2 ${
+                                                        selections.allergies.includes(allergen.name)
+                                                            ? 'bg-red-500/30 border-red-400 shadow-lg'
+                                                            : 'bg-white/5 border-white/20 hover:bg-white/10'
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-white font-medium">{allergen.name}</span>
+                                                        <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center ${
+                                                            selections.allergies.includes(allergen.name)
+                                                                ? 'bg-red-500 border-red-400'
+                                                                : 'border-white/30'
+                                                        }`}>
+                                                            {selections.allergies.includes(allergen.name) && (
+                                                                <span className="text-white text-sm">✓</span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {selections.allergies.length > 0 && (
+                                        <div className="bg-yellow-500/20 border border-yellow-500/40 rounded-lg p-4">
+                                            <p className="text-yellow-200 text-sm">
+                                                ⚠️ We'll avoid: {selections.allergies.join(', ')}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <button
+                                        onClick={handleAllergyCheck}
+                                        className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold rounded-xl transition-all transform hover:scale-105 shadow-lg"
+                                    >
+                                        Continue to Formula
+                                    </button>
+                                </div>
+                            )}
+
+                            {step === 4 && !isDispensing && (
+                                <div className="space-y-6">
+                                    <h2 className="text-2xl font-bold text-white text-center mb-8">Your Custom Formula</h2>
+                                    
+                                    <div className="bg-white/10 rounded-xl p-6 border border-white/20">
+                                        <div className="grid md:grid-cols-3 gap-6 mb-6">
+                                            <div>
+                                                <h3 className="text-purple-300 text-sm font-semibold mb-2">MOOD</h3>
+                                                <p className="text-white font-bold">{selections.mood}</p>
+                                            </div>
+                                            <div>
+                                                <h3 className="text-purple-300 text-sm font-semibold mb-2">INTENSITY</h3>
+                                                <p className="text-white font-bold capitalize">{selections.intensity}</p>
+                                            </div>
+                                            <div>
+                                                <h3 className="text-purple-300 text-sm font-semibold mb-2">TYPE</h3>
+                                                <p className="text-white font-bold">{selections.preference}</p>
+                                            </div>
+                                        </div>
+
+                                        {selections.allergies.length > 0 && (
+                                            <div className="bg-red-500/20 border border-red-400/40 rounded-lg p-4 mb-4">
+                                                <h4 className="text-red-200 font-semibold mb-2">🛡️ Excluded Allergens</h4>
+                                                <p className="text-red-100 text-sm">{selections.allergies.join(', ')}</p>
+                                            </div>
+                                        )}
+
+                                        <div className="space-y-4">
+                                            {getRecommendedFormula().top.length > 0 && (
+                                                <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-lg p-4 border border-yellow-500/30">
+                                                    <h4 className="text-yellow-200 font-semibold mb-2">Top Notes (First Impression)</h4>
+                                                    <p className="text-white">{getRecommendedFormula().top.join(', ')}</p>
+                                                </div>
+                                            )}
+                                            {getRecommendedFormula().middle.length > 0 && (
+                                                <div className="bg-gradient-to-r from-pink-500/20 to-rose-500/20 rounded-lg p-4 border border-pink-500/30">
+                                                    <h4 className="text-pink-200 font-semibold mb-2">Middle Notes (Heart)</h4>
+                                                    <p className="text-white">{getRecommendedFormula().middle.join(', ')}</p>
+                                                </div>
+                                            )}
+                                            {getRecommendedFormula().base.length > 0 && (
+                                                <div className="bg-gradient-to-r from-purple-500/20 to-indigo-500/20 rounded-lg p-4 border border-purple-500/30">
+                                                    <h4 className="text-purple-200 font-semibold mb-2">Base Notes (Foundation)</h4>
+                                                    <p className="text-white">{getRecommendedFormula().base.join(', ')}</p>
+                                                </div>
+                                            )}
+                                            
+                                            {getRecommendedFormula().top.length === 0 && 
+                                             getRecommendedFormula().middle.length === 0 && 
+                                             getRecommendedFormula().base.length === 0 && (
+                                                <div className="bg-orange-500/20 border border-orange-400/40 rounded-lg p-4">
+                                                    <p className="text-orange-200 text-center">
+                                                        ⚠️ Your allergy selections have excluded all ingredients in this formula. Please go back and adjust your selections.
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        onClick={handleCreatePerfume}
+                                        className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold rounded-xl transition-all transform hover:scale-105 shadow-lg"
+                                    >
+                                        Create My Perfume
+                                    </button>
+                                </div>
+                            )}
+
+                            {isDispensing && (
+                                <div className="text-center py-12">
+                                    <div className="inline-block animate-bounce mb-4">
+                                        <Droplet className="w-24 h-24 text-purple-300" />
+                                    </div>
+                                    <h2 className="text-2xl font-bold text-white mb-2">Crafting your perfume...</h2>
+                                    <p className="text-purple-200">Mixing {getRecommendedFormula().top.length + getRecommendedFormula().middle.length + getRecommendedFormula().base.length} premium ingredients</p>
+                                </div>
+                            )}
+
+                            {step === 5 && (
+                                <div className="text-center space-y-6">
+                                    <div className="inline-block p-6 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full border-4 border-white/30">
+                                        <Sparkles className="w-20 h-20 text-white" />
+                                    </div>
+                                    <h2 className="text-3xl font-bold text-white">Your Perfume is Ready!</h2>
+                                    <p className="text-purple-200 text-lg">Collect your custom 30ml bottle from the dispenser</p>
+                                    
+                                    <div className="bg-white/10 rounded-xl p-6 border border-white/20 max-w-md mx-auto">
+                                        <h3 className="text-white font-bold mb-3">Fragrance Profile</h3>
+                                        <div className="text-left space-y-2 text-sm">
+                                            <p className="text-purple-200"><span className="text-white font-semibold">Name:</span> {selections.mood} {selections.preference}</p>
+                                            <p className="text-purple-200"><span className="text-white font-semibold">Volume:</span> 30ml</p>
+                                            <p className="text-purple-200"><span className="text-white font-semibold">Longevity:</span> {selections.intensity === 'light' ? '4-6 hours' : selections.intensity === 'moderate' ? '6-8 hours' : '8-12 hours'}</p>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        onClick={reset}
+                                        className="px-8 py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all border border-white/30"
+                                    >
+                                        Create Another Perfume
+                                    </button>
+                                </div>
+                            )}
+
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<PerfumeVendingMachine />, document.getElementById('root'));
+    </script>
+</body>
+</html>
